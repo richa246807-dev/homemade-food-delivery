@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TrackingRouteImport } from './routes/tracking'
 import { Route as TiffinRouteImport } from './routes/tiffin'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as StudentMealsRouteImport } from './routes/student-meals'
 import { Route as StreetFoodRouteImport } from './routes/street-food'
 import { Route as SplashRouteImport } from './routes/splash'
@@ -18,23 +19,36 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as RoleRouteImport } from './routes/role'
+import { Route as RewardsHistoryRouteImport } from './routes/rewards-history'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as ReviewSubscriptionRouteImport } from './routes/review-subscription'
 import { Route as RestaurantsRouteImport } from './routes/restaurants'
+import { Route as ReferRouteImport } from './routes/refer'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ParentSubscriptionRouteImport } from './routes/parent-subscription'
+import { Route as ParentSponsorRouteImport } from './routes/parent-sponsor'
 import { Route as ParentPlanRouteImport } from './routes/parent-plan'
+import { Route as ParentMenuRouteImport } from './routes/parent-menu'
+import { Route as ParentChefsRouteImport } from './routes/parent-chefs'
 import { Route as OtpRouteImport } from './routes/otp'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as NotificationRouteImport } from './routes/notification'
 import { Route as NeighborFoodRouteImport } from './routes/neighbor-food'
+import { Route as MyReviewsRouteImport } from './routes/my-reviews'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as FestivalRouteImport } from './routes/festival'
 import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as EditProfileRouteImport } from './routes/edit-profile'
 import { Route as DeliveryNavigationRouteImport } from './routes/delivery-navigation'
 import { Route as DeliveryHistoryRouteImport } from './routes/delivery-history'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as ChefsRouteImport } from './routes/chefs'
+import { Route as ChefReviewsRouteImport } from './routes/chef-reviews'
 import { Route as ChefOrdersRouteImport } from './routes/chef-orders'
+import { Route as ChefEarningsRouteImport } from './routes/chef-earnings'
 import { Route as ChefDashboardRouteImport } from './routes/chef-dashboard'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
@@ -48,13 +62,13 @@ import { Route as AdminDashboardRouteImport } from './routes/admin-dashboard'
 import { Route as AdminCouponsRouteImport } from './routes/admin-coupons'
 import { Route as AdminChefsRouteImport } from './routes/admin-chefs'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AddressesRouteImport } from './routes/addresses'
 import { Route as AddItemRouteImport } from './routes/add-item'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FoodIdRouteImport } from './routes/food.$id'
 import { Route as EditDishIdRouteImport } from './routes/edit-dish.$id'
 import { Route as ChefIdRouteImport } from './routes/chef.$id'
-import { Route as ChefDashboardReviewsRouteImport } from './routes/chef-dashboard.reviews'
-import { Route as ChefDashboardEarningsRouteImport } from './routes/chef-dashboard.earnings'
+import { Route as ChefOrderIdRouteImport } from './routes/chef-order.$id'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 
 const TrackingRoute = TrackingRouteImport.update({
@@ -65,6 +79,11 @@ const TrackingRoute = TrackingRouteImport.update({
 const TiffinRoute = TiffinRouteImport.update({
   id: '/tiffin',
   path: '/tiffin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudentMealsRoute = StudentMealsRouteImport.update({
@@ -102,6 +121,11 @@ const RoleRoute = RoleRouteImport.update({
   path: '/role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RewardsHistoryRoute = RewardsHistoryRouteImport.update({
+  id: '/rewards-history',
+  path: '/rewards-history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RewardsRoute = RewardsRouteImport.update({
   id: '/rewards',
   path: '/rewards',
@@ -112,9 +136,19 @@ const ReviewsRoute = ReviewsRouteImport.update({
   path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewSubscriptionRoute = ReviewSubscriptionRouteImport.update({
+  id: '/review-subscription',
+  path: '/review-subscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RestaurantsRoute = RestaurantsRouteImport.update({
   id: '/restaurants',
   path: '/restaurants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferRoute = ReferRouteImport.update({
+  id: '/refer',
+  path: '/refer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -122,9 +156,34 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParentSubscriptionRoute = ParentSubscriptionRouteImport.update({
+  id: '/parent-subscription',
+  path: '/parent-subscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParentSponsorRoute = ParentSponsorRouteImport.update({
+  id: '/parent-sponsor',
+  path: '/parent-sponsor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ParentPlanRoute = ParentPlanRouteImport.update({
   id: '/parent-plan',
   path: '/parent-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParentMenuRoute = ParentMenuRouteImport.update({
+  id: '/parent-menu',
+  path: '/parent-menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParentChefsRoute = ParentChefsRouteImport.update({
+  id: '/parent-chefs',
+  path: '/parent-chefs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OtpRoute = OtpRouteImport.update({
@@ -147,9 +206,19 @@ const NeighborFoodRoute = NeighborFoodRouteImport.update({
   path: '/neighbor-food',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyReviewsRoute = MyReviewsRouteImport.update({
+  id: '/my-reviews',
+  path: '/my-reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FestivalRoute = FestivalRouteImport.update({
@@ -160,6 +229,11 @@ const FestivalRoute = FestivalRouteImport.update({
 const FavoritesRoute = FavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditProfileRoute = EditProfileRouteImport.update({
+  id: '/edit-profile',
+  path: '/edit-profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeliveryNavigationRoute = DeliveryNavigationRouteImport.update({
@@ -182,9 +256,19 @@ const ChefsRoute = ChefsRouteImport.update({
   path: '/chefs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChefReviewsRoute = ChefReviewsRouteImport.update({
+  id: '/chef-reviews',
+  path: '/chef-reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChefOrdersRoute = ChefOrdersRouteImport.update({
   id: '/chef-orders',
   path: '/chef-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChefEarningsRoute = ChefEarningsRouteImport.update({
+  id: '/chef-earnings',
+  path: '/chef-earnings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChefDashboardRoute = ChefDashboardRouteImport.update({
@@ -252,6 +336,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AddressesRoute = AddressesRouteImport.update({
+  id: '/addresses',
+  path: '/addresses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AddItemRoute = AddItemRouteImport.update({
   id: '/add-item',
   path: '/add-item',
@@ -277,15 +366,10 @@ const ChefIdRoute = ChefIdRouteImport.update({
   path: '/chef/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ChefDashboardReviewsRoute = ChefDashboardReviewsRouteImport.update({
-  id: '/reviews',
-  path: '/reviews',
-  getParentRoute: () => ChefDashboardRoute,
-} as any)
-const ChefDashboardEarningsRoute = ChefDashboardEarningsRouteImport.update({
-  id: '/earnings',
-  path: '/earnings',
-  getParentRoute: () => ChefDashboardRoute,
+const ChefOrderIdRoute = ChefOrderIdRouteImport.update({
+  id: '/chef-order/$id',
+  path: '/chef-order/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
@@ -296,6 +380,7 @@ const CategorySlugRoute = CategorySlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/add-item': typeof AddItemRoute
+  '/addresses': typeof AddressesRoute
   '/admin': typeof AdminRoute
   '/admin-chefs': typeof AdminChefsRoute
   '/admin-coupons': typeof AdminCouponsRoute
@@ -308,24 +393,37 @@ export interface FileRoutesByFullPath {
   '/ai-health-report': typeof AiHealthReportRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/chef-dashboard': typeof ChefDashboardRouteWithChildren
+  '/chef-dashboard': typeof ChefDashboardRoute
+  '/chef-earnings': typeof ChefEarningsRoute
   '/chef-orders': typeof ChefOrdersRoute
+  '/chef-reviews': typeof ChefReviewsRoute
   '/chefs': typeof ChefsRoute
   '/delivery': typeof DeliveryRoute
   '/delivery-history': typeof DeliveryHistoryRoute
   '/delivery-navigation': typeof DeliveryNavigationRoute
+  '/edit-profile': typeof EditProfileRoute
   '/favorites': typeof FavoritesRoute
   '/festival': typeof FestivalRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/my-reviews': typeof MyReviewsRoute
   '/neighbor-food': typeof NeighborFoodRoute
   '/notification': typeof NotificationRoute
   '/orders': typeof OrdersRoute
   '/otp': typeof OtpRoute
+  '/parent-chefs': typeof ParentChefsRoute
+  '/parent-menu': typeof ParentMenuRoute
   '/parent-plan': typeof ParentPlanRoute
+  '/parent-sponsor': typeof ParentSponsorRoute
+  '/parent-subscription': typeof ParentSubscriptionRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/refer': typeof ReferRoute
   '/restaurants': typeof RestaurantsRoute
+  '/review-subscription': typeof ReviewSubscriptionRoute
   '/reviews': typeof ReviewsRoute
   '/rewards': typeof RewardsRoute
+  '/rewards-history': typeof RewardsHistoryRoute
   '/role': typeof RoleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -333,11 +431,11 @@ export interface FileRoutesByFullPath {
   '/splash': typeof SplashRoute
   '/street-food': typeof StreetFoodRoute
   '/student-meals': typeof StudentMealsRoute
+  '/terms': typeof TermsRoute
   '/tiffin': typeof TiffinRoute
   '/tracking': typeof TrackingRoute
   '/category/$slug': typeof CategorySlugRoute
-  '/chef-dashboard/earnings': typeof ChefDashboardEarningsRoute
-  '/chef-dashboard/reviews': typeof ChefDashboardReviewsRoute
+  '/chef-order/$id': typeof ChefOrderIdRoute
   '/chef/$id': typeof ChefIdRoute
   '/edit-dish/$id': typeof EditDishIdRoute
   '/food/$id': typeof FoodIdRoute
@@ -345,6 +443,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/add-item': typeof AddItemRoute
+  '/addresses': typeof AddressesRoute
   '/admin': typeof AdminRoute
   '/admin-chefs': typeof AdminChefsRoute
   '/admin-coupons': typeof AdminCouponsRoute
@@ -357,24 +456,37 @@ export interface FileRoutesByTo {
   '/ai-health-report': typeof AiHealthReportRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/chef-dashboard': typeof ChefDashboardRouteWithChildren
+  '/chef-dashboard': typeof ChefDashboardRoute
+  '/chef-earnings': typeof ChefEarningsRoute
   '/chef-orders': typeof ChefOrdersRoute
+  '/chef-reviews': typeof ChefReviewsRoute
   '/chefs': typeof ChefsRoute
   '/delivery': typeof DeliveryRoute
   '/delivery-history': typeof DeliveryHistoryRoute
   '/delivery-navigation': typeof DeliveryNavigationRoute
+  '/edit-profile': typeof EditProfileRoute
   '/favorites': typeof FavoritesRoute
   '/festival': typeof FestivalRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/my-reviews': typeof MyReviewsRoute
   '/neighbor-food': typeof NeighborFoodRoute
   '/notification': typeof NotificationRoute
   '/orders': typeof OrdersRoute
   '/otp': typeof OtpRoute
+  '/parent-chefs': typeof ParentChefsRoute
+  '/parent-menu': typeof ParentMenuRoute
   '/parent-plan': typeof ParentPlanRoute
+  '/parent-sponsor': typeof ParentSponsorRoute
+  '/parent-subscription': typeof ParentSubscriptionRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/refer': typeof ReferRoute
   '/restaurants': typeof RestaurantsRoute
+  '/review-subscription': typeof ReviewSubscriptionRoute
   '/reviews': typeof ReviewsRoute
   '/rewards': typeof RewardsRoute
+  '/rewards-history': typeof RewardsHistoryRoute
   '/role': typeof RoleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -382,11 +494,11 @@ export interface FileRoutesByTo {
   '/splash': typeof SplashRoute
   '/street-food': typeof StreetFoodRoute
   '/student-meals': typeof StudentMealsRoute
+  '/terms': typeof TermsRoute
   '/tiffin': typeof TiffinRoute
   '/tracking': typeof TrackingRoute
   '/category/$slug': typeof CategorySlugRoute
-  '/chef-dashboard/earnings': typeof ChefDashboardEarningsRoute
-  '/chef-dashboard/reviews': typeof ChefDashboardReviewsRoute
+  '/chef-order/$id': typeof ChefOrderIdRoute
   '/chef/$id': typeof ChefIdRoute
   '/edit-dish/$id': typeof EditDishIdRoute
   '/food/$id': typeof FoodIdRoute
@@ -395,6 +507,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/add-item': typeof AddItemRoute
+  '/addresses': typeof AddressesRoute
   '/admin': typeof AdminRoute
   '/admin-chefs': typeof AdminChefsRoute
   '/admin-coupons': typeof AdminCouponsRoute
@@ -407,24 +520,37 @@ export interface FileRoutesById {
   '/ai-health-report': typeof AiHealthReportRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/chef-dashboard': typeof ChefDashboardRouteWithChildren
+  '/chef-dashboard': typeof ChefDashboardRoute
+  '/chef-earnings': typeof ChefEarningsRoute
   '/chef-orders': typeof ChefOrdersRoute
+  '/chef-reviews': typeof ChefReviewsRoute
   '/chefs': typeof ChefsRoute
   '/delivery': typeof DeliveryRoute
   '/delivery-history': typeof DeliveryHistoryRoute
   '/delivery-navigation': typeof DeliveryNavigationRoute
+  '/edit-profile': typeof EditProfileRoute
   '/favorites': typeof FavoritesRoute
   '/festival': typeof FestivalRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/my-reviews': typeof MyReviewsRoute
   '/neighbor-food': typeof NeighborFoodRoute
   '/notification': typeof NotificationRoute
   '/orders': typeof OrdersRoute
   '/otp': typeof OtpRoute
+  '/parent-chefs': typeof ParentChefsRoute
+  '/parent-menu': typeof ParentMenuRoute
   '/parent-plan': typeof ParentPlanRoute
+  '/parent-sponsor': typeof ParentSponsorRoute
+  '/parent-subscription': typeof ParentSubscriptionRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/refer': typeof ReferRoute
   '/restaurants': typeof RestaurantsRoute
+  '/review-subscription': typeof ReviewSubscriptionRoute
   '/reviews': typeof ReviewsRoute
   '/rewards': typeof RewardsRoute
+  '/rewards-history': typeof RewardsHistoryRoute
   '/role': typeof RoleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -432,11 +558,11 @@ export interface FileRoutesById {
   '/splash': typeof SplashRoute
   '/street-food': typeof StreetFoodRoute
   '/student-meals': typeof StudentMealsRoute
+  '/terms': typeof TermsRoute
   '/tiffin': typeof TiffinRoute
   '/tracking': typeof TrackingRoute
   '/category/$slug': typeof CategorySlugRoute
-  '/chef-dashboard/earnings': typeof ChefDashboardEarningsRoute
-  '/chef-dashboard/reviews': typeof ChefDashboardReviewsRoute
+  '/chef-order/$id': typeof ChefOrderIdRoute
   '/chef/$id': typeof ChefIdRoute
   '/edit-dish/$id': typeof EditDishIdRoute
   '/food/$id': typeof FoodIdRoute
@@ -446,6 +572,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/add-item'
+    | '/addresses'
     | '/admin'
     | '/admin-chefs'
     | '/admin-coupons'
@@ -459,23 +586,36 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/chef-dashboard'
+    | '/chef-earnings'
     | '/chef-orders'
+    | '/chef-reviews'
     | '/chefs'
     | '/delivery'
     | '/delivery-history'
     | '/delivery-navigation'
+    | '/edit-profile'
     | '/favorites'
     | '/festival'
+    | '/help'
     | '/login'
+    | '/my-reviews'
     | '/neighbor-food'
     | '/notification'
     | '/orders'
     | '/otp'
+    | '/parent-chefs'
+    | '/parent-menu'
     | '/parent-plan'
+    | '/parent-sponsor'
+    | '/parent-subscription'
+    | '/privacy'
     | '/profile'
+    | '/refer'
     | '/restaurants'
+    | '/review-subscription'
     | '/reviews'
     | '/rewards'
+    | '/rewards-history'
     | '/role'
     | '/search'
     | '/settings'
@@ -483,11 +623,11 @@ export interface FileRouteTypes {
     | '/splash'
     | '/street-food'
     | '/student-meals'
+    | '/terms'
     | '/tiffin'
     | '/tracking'
     | '/category/$slug'
-    | '/chef-dashboard/earnings'
-    | '/chef-dashboard/reviews'
+    | '/chef-order/$id'
     | '/chef/$id'
     | '/edit-dish/$id'
     | '/food/$id'
@@ -495,6 +635,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/add-item'
+    | '/addresses'
     | '/admin'
     | '/admin-chefs'
     | '/admin-coupons'
@@ -508,23 +649,36 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/chef-dashboard'
+    | '/chef-earnings'
     | '/chef-orders'
+    | '/chef-reviews'
     | '/chefs'
     | '/delivery'
     | '/delivery-history'
     | '/delivery-navigation'
+    | '/edit-profile'
     | '/favorites'
     | '/festival'
+    | '/help'
     | '/login'
+    | '/my-reviews'
     | '/neighbor-food'
     | '/notification'
     | '/orders'
     | '/otp'
+    | '/parent-chefs'
+    | '/parent-menu'
     | '/parent-plan'
+    | '/parent-sponsor'
+    | '/parent-subscription'
+    | '/privacy'
     | '/profile'
+    | '/refer'
     | '/restaurants'
+    | '/review-subscription'
     | '/reviews'
     | '/rewards'
+    | '/rewards-history'
     | '/role'
     | '/search'
     | '/settings'
@@ -532,11 +686,11 @@ export interface FileRouteTypes {
     | '/splash'
     | '/street-food'
     | '/student-meals'
+    | '/terms'
     | '/tiffin'
     | '/tracking'
     | '/category/$slug'
-    | '/chef-dashboard/earnings'
-    | '/chef-dashboard/reviews'
+    | '/chef-order/$id'
     | '/chef/$id'
     | '/edit-dish/$id'
     | '/food/$id'
@@ -544,6 +698,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/add-item'
+    | '/addresses'
     | '/admin'
     | '/admin-chefs'
     | '/admin-coupons'
@@ -557,23 +712,36 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/chef-dashboard'
+    | '/chef-earnings'
     | '/chef-orders'
+    | '/chef-reviews'
     | '/chefs'
     | '/delivery'
     | '/delivery-history'
     | '/delivery-navigation'
+    | '/edit-profile'
     | '/favorites'
     | '/festival'
+    | '/help'
     | '/login'
+    | '/my-reviews'
     | '/neighbor-food'
     | '/notification'
     | '/orders'
     | '/otp'
+    | '/parent-chefs'
+    | '/parent-menu'
     | '/parent-plan'
+    | '/parent-sponsor'
+    | '/parent-subscription'
+    | '/privacy'
     | '/profile'
+    | '/refer'
     | '/restaurants'
+    | '/review-subscription'
     | '/reviews'
     | '/rewards'
+    | '/rewards-history'
     | '/role'
     | '/search'
     | '/settings'
@@ -581,11 +749,11 @@ export interface FileRouteTypes {
     | '/splash'
     | '/street-food'
     | '/student-meals'
+    | '/terms'
     | '/tiffin'
     | '/tracking'
     | '/category/$slug'
-    | '/chef-dashboard/earnings'
-    | '/chef-dashboard/reviews'
+    | '/chef-order/$id'
     | '/chef/$id'
     | '/edit-dish/$id'
     | '/food/$id'
@@ -594,6 +762,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AddItemRoute: typeof AddItemRoute
+  AddressesRoute: typeof AddressesRoute
   AdminRoute: typeof AdminRoute
   AdminChefsRoute: typeof AdminChefsRoute
   AdminCouponsRoute: typeof AdminCouponsRoute
@@ -606,24 +775,37 @@ export interface RootRouteChildren {
   AiHealthReportRoute: typeof AiHealthReportRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
-  ChefDashboardRoute: typeof ChefDashboardRouteWithChildren
+  ChefDashboardRoute: typeof ChefDashboardRoute
+  ChefEarningsRoute: typeof ChefEarningsRoute
   ChefOrdersRoute: typeof ChefOrdersRoute
+  ChefReviewsRoute: typeof ChefReviewsRoute
   ChefsRoute: typeof ChefsRoute
   DeliveryRoute: typeof DeliveryRoute
   DeliveryHistoryRoute: typeof DeliveryHistoryRoute
   DeliveryNavigationRoute: typeof DeliveryNavigationRoute
+  EditProfileRoute: typeof EditProfileRoute
   FavoritesRoute: typeof FavoritesRoute
   FestivalRoute: typeof FestivalRoute
+  HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
+  MyReviewsRoute: typeof MyReviewsRoute
   NeighborFoodRoute: typeof NeighborFoodRoute
   NotificationRoute: typeof NotificationRoute
   OrdersRoute: typeof OrdersRoute
   OtpRoute: typeof OtpRoute
+  ParentChefsRoute: typeof ParentChefsRoute
+  ParentMenuRoute: typeof ParentMenuRoute
   ParentPlanRoute: typeof ParentPlanRoute
+  ParentSponsorRoute: typeof ParentSponsorRoute
+  ParentSubscriptionRoute: typeof ParentSubscriptionRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
+  ReferRoute: typeof ReferRoute
   RestaurantsRoute: typeof RestaurantsRoute
+  ReviewSubscriptionRoute: typeof ReviewSubscriptionRoute
   ReviewsRoute: typeof ReviewsRoute
   RewardsRoute: typeof RewardsRoute
+  RewardsHistoryRoute: typeof RewardsHistoryRoute
   RoleRoute: typeof RoleRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
@@ -631,9 +813,11 @@ export interface RootRouteChildren {
   SplashRoute: typeof SplashRoute
   StreetFoodRoute: typeof StreetFoodRoute
   StudentMealsRoute: typeof StudentMealsRoute
+  TermsRoute: typeof TermsRoute
   TiffinRoute: typeof TiffinRoute
   TrackingRoute: typeof TrackingRoute
   CategorySlugRoute: typeof CategorySlugRoute
+  ChefOrderIdRoute: typeof ChefOrderIdRoute
   ChefIdRoute: typeof ChefIdRoute
   EditDishIdRoute: typeof EditDishIdRoute
   FoodIdRoute: typeof FoodIdRoute
@@ -653,6 +837,13 @@ declare module '@tanstack/react-router' {
       path: '/tiffin'
       fullPath: '/tiffin'
       preLoaderRoute: typeof TiffinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/student-meals': {
@@ -704,6 +895,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rewards-history': {
+      id: '/rewards-history'
+      path: '/rewards-history'
+      fullPath: '/rewards-history'
+      preLoaderRoute: typeof RewardsHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rewards': {
       id: '/rewards'
       path: '/rewards'
@@ -718,11 +916,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/review-subscription': {
+      id: '/review-subscription'
+      path: '/review-subscription'
+      fullPath: '/review-subscription'
+      preLoaderRoute: typeof ReviewSubscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/restaurants': {
       id: '/restaurants'
       path: '/restaurants'
       fullPath: '/restaurants'
       preLoaderRoute: typeof RestaurantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refer': {
+      id: '/refer'
+      path: '/refer'
+      fullPath: '/refer'
+      preLoaderRoute: typeof ReferRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -732,11 +944,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parent-subscription': {
+      id: '/parent-subscription'
+      path: '/parent-subscription'
+      fullPath: '/parent-subscription'
+      preLoaderRoute: typeof ParentSubscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parent-sponsor': {
+      id: '/parent-sponsor'
+      path: '/parent-sponsor'
+      fullPath: '/parent-sponsor'
+      preLoaderRoute: typeof ParentSponsorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/parent-plan': {
       id: '/parent-plan'
       path: '/parent-plan'
       fullPath: '/parent-plan'
       preLoaderRoute: typeof ParentPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parent-menu': {
+      id: '/parent-menu'
+      path: '/parent-menu'
+      fullPath: '/parent-menu'
+      preLoaderRoute: typeof ParentMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parent-chefs': {
+      id: '/parent-chefs'
+      path: '/parent-chefs'
+      fullPath: '/parent-chefs'
+      preLoaderRoute: typeof ParentChefsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/otp': {
@@ -767,11 +1014,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NeighborFoodRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-reviews': {
+      id: '/my-reviews'
+      path: '/my-reviews'
+      fullPath: '/my-reviews'
+      preLoaderRoute: typeof MyReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/festival': {
@@ -786,6 +1047,13 @@ declare module '@tanstack/react-router' {
       path: '/favorites'
       fullPath: '/favorites'
       preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/edit-profile': {
+      id: '/edit-profile'
+      path: '/edit-profile'
+      fullPath: '/edit-profile'
+      preLoaderRoute: typeof EditProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/delivery-navigation': {
@@ -816,11 +1084,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChefsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chef-reviews': {
+      id: '/chef-reviews'
+      path: '/chef-reviews'
+      fullPath: '/chef-reviews'
+      preLoaderRoute: typeof ChefReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chef-orders': {
       id: '/chef-orders'
       path: '/chef-orders'
       fullPath: '/chef-orders'
       preLoaderRoute: typeof ChefOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chef-earnings': {
+      id: '/chef-earnings'
+      path: '/chef-earnings'
+      fullPath: '/chef-earnings'
+      preLoaderRoute: typeof ChefEarningsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chef-dashboard': {
@@ -914,6 +1196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/addresses': {
+      id: '/addresses'
+      path: '/addresses'
+      fullPath: '/addresses'
+      preLoaderRoute: typeof AddressesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/add-item': {
       id: '/add-item'
       path: '/add-item'
@@ -949,19 +1238,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChefIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/chef-dashboard/reviews': {
-      id: '/chef-dashboard/reviews'
-      path: '/reviews'
-      fullPath: '/chef-dashboard/reviews'
-      preLoaderRoute: typeof ChefDashboardReviewsRouteImport
-      parentRoute: typeof ChefDashboardRoute
-    }
-    '/chef-dashboard/earnings': {
-      id: '/chef-dashboard/earnings'
-      path: '/earnings'
-      fullPath: '/chef-dashboard/earnings'
-      preLoaderRoute: typeof ChefDashboardEarningsRouteImport
-      parentRoute: typeof ChefDashboardRoute
+    '/chef-order/$id': {
+      id: '/chef-order/$id'
+      path: '/chef-order/$id'
+      fullPath: '/chef-order/$id'
+      preLoaderRoute: typeof ChefOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/category/$slug': {
       id: '/category/$slug'
@@ -973,23 +1255,10 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface ChefDashboardRouteChildren {
-  ChefDashboardEarningsRoute: typeof ChefDashboardEarningsRoute
-  ChefDashboardReviewsRoute: typeof ChefDashboardReviewsRoute
-}
-
-const ChefDashboardRouteChildren: ChefDashboardRouteChildren = {
-  ChefDashboardEarningsRoute: ChefDashboardEarningsRoute,
-  ChefDashboardReviewsRoute: ChefDashboardReviewsRoute,
-}
-
-const ChefDashboardRouteWithChildren = ChefDashboardRoute._addFileChildren(
-  ChefDashboardRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AddItemRoute: AddItemRoute,
+  AddressesRoute: AddressesRoute,
   AdminRoute: AdminRoute,
   AdminChefsRoute: AdminChefsRoute,
   AdminCouponsRoute: AdminCouponsRoute,
@@ -1002,24 +1271,37 @@ const rootRouteChildren: RootRouteChildren = {
   AiHealthReportRoute: AiHealthReportRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
-  ChefDashboardRoute: ChefDashboardRouteWithChildren,
+  ChefDashboardRoute: ChefDashboardRoute,
+  ChefEarningsRoute: ChefEarningsRoute,
   ChefOrdersRoute: ChefOrdersRoute,
+  ChefReviewsRoute: ChefReviewsRoute,
   ChefsRoute: ChefsRoute,
   DeliveryRoute: DeliveryRoute,
   DeliveryHistoryRoute: DeliveryHistoryRoute,
   DeliveryNavigationRoute: DeliveryNavigationRoute,
+  EditProfileRoute: EditProfileRoute,
   FavoritesRoute: FavoritesRoute,
   FestivalRoute: FestivalRoute,
+  HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
+  MyReviewsRoute: MyReviewsRoute,
   NeighborFoodRoute: NeighborFoodRoute,
   NotificationRoute: NotificationRoute,
   OrdersRoute: OrdersRoute,
   OtpRoute: OtpRoute,
+  ParentChefsRoute: ParentChefsRoute,
+  ParentMenuRoute: ParentMenuRoute,
   ParentPlanRoute: ParentPlanRoute,
+  ParentSponsorRoute: ParentSponsorRoute,
+  ParentSubscriptionRoute: ParentSubscriptionRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
+  ReferRoute: ReferRoute,
   RestaurantsRoute: RestaurantsRoute,
+  ReviewSubscriptionRoute: ReviewSubscriptionRoute,
   ReviewsRoute: ReviewsRoute,
   RewardsRoute: RewardsRoute,
+  RewardsHistoryRoute: RewardsHistoryRoute,
   RoleRoute: RoleRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
@@ -1027,9 +1309,11 @@ const rootRouteChildren: RootRouteChildren = {
   SplashRoute: SplashRoute,
   StreetFoodRoute: StreetFoodRoute,
   StudentMealsRoute: StudentMealsRoute,
+  TermsRoute: TermsRoute,
   TiffinRoute: TiffinRoute,
   TrackingRoute: TrackingRoute,
   CategorySlugRoute: CategorySlugRoute,
+  ChefOrderIdRoute: ChefOrderIdRoute,
   ChefIdRoute: ChefIdRoute,
   EditDishIdRoute: EditDishIdRoute,
   FoodIdRoute: FoodIdRoute,

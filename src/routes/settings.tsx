@@ -1,45 +1,109 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { signOut } from "firebase/auth";
+import { createFileRoute } from "@tanstack/react-router";
+import { TopBar } from "@/components/TopBar";
+import { Bell, Globe, Moon, FileText, Shield, LogOut } from "lucide-react";
+import { useState } from "react";
 import { auth } from "@/lib/firebase";
-
-import { LogOut, Settings } from "lucide-react";
+import { signOut } from "firebase/auth";
+import { useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/settings")({
-  component: SettingsPage,
+  component: Settings,
 });
 
-function SettingsPage() {
+function Settings() {
+  const [language, setLanguage] = useState("English");
   const navigate = useNavigate();
 
+  const [notifications, setNotifications] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
+
   const handleLogout = async () => {
-    try {
-      await signOut(auth); // 🔥 Firebase logout
-      navigate({ to: "/login" }); // redirect after logout
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
+    await signOut(auth);
+    navigate({ to: "/login" });
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      {/* Header */}
-      <div className="flex items-center gap-2 mb-6">
-        <Settings size={22} />
-        <h1 className="text-xl font-bold">Settings</h1>
-      </div>
+    <div className="phone-frame flex flex-col bg-background">
+      <TopBar title="Settings" />
 
-      {/* Card */}
-      <div className="bg-white rounded-xl shadow p-4">
-        <h2 className="text-lg font-semibold mb-4">Account</h2>
+      <div className="p-4 space-y-3">
 
-        {/* Logout Button */}
+        <div className="rounded-xl border p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Bell className="h-5 w-5 text-primary" />
+            <span>Push Notifications</span>
+          </div>
+
+          <input
+            type="checkbox"
+            checked={notifications}
+            onChange={() =>
+              setNotifications(!notifications)
+            }
+          />
+        </div>
+
+        <div className="rounded-xl border p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Moon className="h-5 w-5 text-primary" />
+            <span>Dark Mode</span>
+          </div>
+
+          <input
+            type="checkbox"
+            checked={darkMode}
+            onChange={() =>
+              setDarkMode(!darkMode)
+            }
+          />
+        </div>
+        <div className="flex items-center justify-between border rounded-lg p-3">
+  <div className="flex items-center gap-2">
+    <Globe size={18} />
+    <span>Language</span>
+  </div>
+
+  <select
+    value={language}
+    onChange={(e) =>
+      setLanguage(e.target.value)
+    }
+    className="border rounded px-2 py-1"
+  >
+    <option>English</option>
+    <option>हिन्दी</option>
+    <option>বাংলা</option>
+    <option>தமிழ்</option>
+    <option>తెలుగు</option>
+    <option>मराठी</option>
+  </select>
+</div>
+  
+        <Link
+  to="/privacy"
+  className="flex items-center gap-2 border rounded-lg p-3"
+>
+  <Shield size={18} />
+  <span>Privacy Policy</span>
+</Link>
+
+<Link
+  to="/terms"
+  className="flex items-center gap-2 border rounded-lg p-3"
+>
+  <FileText size={18} />
+  <span>Terms & Conditions</span>
+</Link>
+
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg"
+          className="w-full rounded-xl bg-red-500 text-white py-3 font-semibold flex items-center justify-center gap-2"
         >
-          <LogOut size={18} />
+          <LogOut className="h-4 w-4" />
           Logout
         </button>
+
       </div>
     </div>
   );

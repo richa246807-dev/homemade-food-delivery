@@ -6,7 +6,12 @@ import {
   updateDoc,
   doc,
 } from "firebase/firestore";
+import { getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import {
+  addDoc,
+
+} from "firebase/firestore";
 
 export const Route = createFileRoute("/admin-orders")({
   component: AdminOrders,
@@ -43,6 +48,33 @@ function AdminOrders() {
       }
     );
 
+
+    // fetch order to get userId for notification
+    const orderRef = doc(db, "orders", orderId);
+    const orderSnap = await getDoc(orderRef);
+    const userId = orderSnap.exists() ? (orderSnap.data() as any).userId : null;
+    if (userId) {
+    await addDoc(
+      collection(db, "notifications"),
+      {
+        userId,
+        title: "Order Update",
+        message: `Your order is now ${status}`,
+        icon:
+          status === "Preparing"
+            ? "🍳"
+            : status ===
+              "Out for Delivery"
+            ? "🚴"
+            : status ===
+              "Delivered"
+            ? "🎉"
+            : "📦",
+  
+        read: false,
+        createdAt: new Date(),
+      }
+    );
     fetchOrders();
   };
 
@@ -123,4 +155,4 @@ function AdminOrders() {
       ))}
     </div>
   );
-}
+}}

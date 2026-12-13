@@ -8,6 +8,7 @@ import {
   query,
   where,
   getDocs,
+  onSnapshot,
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { updateDoc, doc } from "firebase/firestore";
@@ -20,7 +21,9 @@ function Delivery() {
   const [completedOrders, setCompletedOrders] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [isOnline, setIsOnline] = useState(true);
+  
   useEffect(() => {
+
   
     const unsubscribe = onAuthStateChanged(auth, 
       async(user) => {
@@ -45,41 +48,40 @@ function Delivery() {
         where("status", "==", "Out for Delivery"),
       );
       
-
-      const snap = await getDocs(q);
-
-
       const completedQ = query(
         collection(db, "orders"),
         where("deliveryPartnerId", "==", user.uid),
         where("status", "==", "Delivered")
       );
       
-      const completedSnap = await getDocs(completedQ);
+      onSnapshot(completedQ, (snap) => {
+        const completedData = snap.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
       
-      const completedData = completedSnap.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      
-      setCompletedOrders(completedData);
-
-
-      console.log("Orders Found:", snap.size);
-      snap.docs.forEach((doc) => {
-        console.log(doc.id, doc.data());
+        setCompletedOrders(completedData);
       });
 
-      const data = snap.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-  
-
+      onSnapshot(q, (snap) => {
+        const data = snap.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
       
-      setOrders(data);
-    }
-  );
+        setOrders(data);
+        console.log("Orders Found:", snap.size);
+      });
+
+      onSnapshot(completedQ, (snap) => {
+        const completedData = snap.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+      
+        setCompletedOrders(completedData);
+      });
+    });
    return () => unsubscribe();
 
   }, []);

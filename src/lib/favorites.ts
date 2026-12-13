@@ -2,8 +2,11 @@ import { create } from "zustand";
 
 type FavoriteStore = {
   favorites: string[];
+  setFavorites: (ids: string[]) => void;
   toggleFavorite: (id: string) => void;
   isFavorite: (id: string) => boolean;
+
+
 };
 
 export const useFavorites = create<FavoriteStore>((set, get) => ({
@@ -17,4 +20,7 @@ export const useFavorites = create<FavoriteStore>((set, get) => ({
     })),
 
   isFavorite: (id) => get().favorites.includes(id),
+
+  setFavorites: (ids) =>
+    set({ favorites: ids }),
 }));
