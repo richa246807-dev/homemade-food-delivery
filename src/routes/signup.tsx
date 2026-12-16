@@ -17,7 +17,7 @@ function Signup() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState("customer");
+  const [role, setRole] = useState<"customer" | "chef">("customer");
   const navigate = useNavigate();
 
 //  useEffect(() => {

@@ -1,36 +1,47 @@
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   collection,
   getDocs,
-  updateDoc,
-  doc,
 } from "firebase/firestore";
-import { getDoc } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
+import { getFunctions } from "firebase/functions";
 import { db } from "@/lib/firebase";
-import {
-  addDoc,
-
-} from "firebase/firestore";
 
 export const Route = createFileRoute("/admin-orders")({
   component: AdminOrders,
 });
 
+const functions = getFunctions(undefined, "asia-south2");
+
+type OrderStatus =
+  | "Pending"
+  | "Preparing"
+  | "Out for Delivery"
+  | "Delivered";
+
 function AdminOrders() {
   const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const fetchOrders = async () => {
-    const snapshot = await getDocs(
-      collection(db, "orders")
-    );
+    try {
+      const snapshot = await getDocs(collection(db, "orders"));
 
-    const data = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
+      const data = snapshot.docs.map((orderDoc) => ({
+        id: orderDoc.id,
+        ...orderDoc.data(),
+      }));
 
-    setOrders(data);
+      setOrders(data);
+    } catch (error) {
+      console.error("Orders fetch error:", error);
+      alert("Orders load nahi ho paaye.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -39,44 +50,37 @@ function AdminOrders() {
 
   const updateStatus = async (
     orderId: string,
-    status: string
+    status: OrderStatus
   ) => {
-    await updateDoc(
-      doc(db, "orders", orderId),
-      {
-        status,
-      }
-    );
+    try {
+      setUpdatingId(orderId);
 
+      const updateOrderStatus = httpsCallable<
+        { orderId: string; status: OrderStatus },
+        { success: boolean }
+      >(functions, "updateOrderStatus");
 
-    // fetch order to get userId for notification
-    const orderRef = doc(db, "orders", orderId);
-    const orderSnap = await getDoc(orderRef);
-    const userId = orderSnap.exists() ? (orderSnap.data() as any).userId : null;
-    if (userId) {
-    await addDoc(
-      collection(db, "notifications"),
-      {
-        userId,
-        title: "Order Update",
-        message: `Your order is now ${status}`,
-        icon:
-          status === "Preparing"
-            ? "🍳"
-            : status ===
-              "Out for Delivery"
-            ? "🚴"
-            : status ===
-              "Delivered"
-            ? "🎉"
-            : "📦",
-  
-        read: false,
-        createdAt: new Date(),
-      }
-    );
-    fetchOrders();
+      await updateOrderStatus({ orderId, status });
+
+      alert("Order status updated successfully!");
+      await fetchOrders();
+    } catch (error: any) {
+      console.error("Status update error:", error);
+      alert(
+        error?.message || "Order status update nahi ho paya."
+      );
+    } finally {
+      setUpdatingId(null);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="phone-frame p-4">
+        Loading orders...
+      </div>
+    );
+  }
 
   return (
     <div className="phone-frame p-4">
@@ -84,75 +88,59 @@ function AdminOrders() {
         Manage Orders
       </h1>
 
+      {orders.length === 0 && (
+        <p className="text-center text-muted-foreground">
+          No orders found.
+        </p>
+      )}
+
       {orders.map((order) => (
         <div
           key={order.id}
-          className="border rounded p-3 mb-3"
+          className="border rounded-xl p-3 mb-3"
         >
           <div className="font-semibold">
-            {order.items?.[0]?.name}
+            {order.items?.[0]?.name || "Food Order"}
           </div>
 
-          <div>
-            ₹{order.totalAmount}
+          <div>₹{order.totalAmount}</div>
+
+          <div className="mt-1">
+            Status: <strong>{order.status}</strong>
           </div>
 
-          <div>
-            Status: {order.status}
+          {order.coinsCredited === true && (
+            <p className="text-sm text-green-600 mt-1">
+              +{order.coinsEarned ?? 10} GharCoins credited
+            </p>
+          )}
+
+          <div className="flex gap-2 mt-3 flex-wrap">
+            {(
+              [
+                ["Pending", "Pending"],
+                ["Preparing", "Preparing"],
+                ["Out for Delivery", "Dispatch"],
+                ["Delivered", "Delivered"],
+              ] as [OrderStatus, string][]
+            ).map(([status, label]) => (
+              <button
+                key={status}
+                disabled={
+                  updatingId === order.id ||
+                  order.status === "Delivered"
+                }
+                onClick={() => updateStatus(order.id, status)}
+                className="px-3 py-1 rounded bg-primary text-primary-foreground disabled:opacity-50"
+              >
+                {updatingId === order.id
+                  ? "Updating..."
+                  : label}
+              </button>
+            ))}
           </div>
-
-          <div className="flex gap-2 mt-2 flex-wrap">
-  <button
-    onClick={() =>
-      updateStatus(
-        order.id,
-        "Pending"
-      )
-    }
-    className="px-3 py-1 rounded bg-gray-500 text-white"
-  >
-    Pending
-  </button>
-
-  <button
-    onClick={() =>
-      updateStatus(
-        order.id,
-        "Preparing"
-      )
-    }
-    className="px-3 py-1 rounded bg-yellow-500 text-white"
-  >
-    Preparing
-  </button>
-
-  <button
-    onClick={() =>
-      updateStatus(
-        order.id,
-        "Out for Delivery"
-      )
-    }
-    className="px-3 py-1 rounded bg-blue-500 text-white"
-  >
-    Dispatch
-  </button>
-
-  <button
-    onClick={() =>
-      updateStatus(
-        order.id,
-        "Delivered"
-      )
-    }
-    className="px-3 py-1 rounded bg-green-600 text-white"
-  >
-    Delivered
-  </button>
-</div>
-
         </div>
       ))}
     </div>
   );
-}}
+}

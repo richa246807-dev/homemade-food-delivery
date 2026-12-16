@@ -1,21 +1,34 @@
-import { useEffect } from "react";
-import { RouterProvider, useNavigate } from "@tanstack/react-router";
-import { getRouter } from "./router"; // or getRouter()
+
+import { useEffect, useState } from "react";
+import { RouterProvider } from "@tanstack/react-router";
+import { getRouter } from "./router";
 import { listenAuth } from "@/lib/authListener";
 
 export default function RouterGuard() {
-    const router = getRouter();
-  const navigate = useNavigate();
+  const [router] = useState(() => getRouter());
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
-    const unsub = listenAuth((user) => {
-      if (!user) {
-        navigate({ to: "/login" });
-      }
+    const unsubscribe = listenAuth((user) => {
+      // Wait until Firebase confirms authentication state
+      setAuthLoading(false);
+
+      // Do not globally redirect logged-out users here.
+      // Public pages like login and signup must remain accessible.
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground">
+          Loading GharKaKhana...
+        </p>
+      </div>
+    );
+  }
 
   return <RouterProvider router={router} />;
 }

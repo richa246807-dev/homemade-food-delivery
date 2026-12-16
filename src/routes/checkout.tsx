@@ -20,9 +20,14 @@ import { MapPin, Wallet, CreditCard, Banknote, Smartphone, Check } from "lucide-
 import { useState, useEffect } from "react";
 
 export const Route = createFileRoute("/checkout")({
-  validateSearch: (search) => ({
-    parentPlan: search.parentPlan as string | undefined,
-  }),
+  validateSearch: (
+    search: Record<string, unknown>
+  ): { parentPlan?: string } => {
+    const value = search.parentPlan;
+    return value === undefined || value === null
+      ? {}
+      : { parentPlan: String(value) };
+  },
   component: Checkout,
 });
 
