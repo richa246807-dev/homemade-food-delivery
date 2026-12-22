@@ -8,6 +8,18 @@ import {
 import { httpsCallable } from "firebase/functions";
 import { getFunctions } from "firebase/functions";
 import { db } from "@/lib/firebase";
+interface Order {
+  id: string;
+  status?: string;
+  totalAmount?: number;
+  deliveryPartnerId?: string;
+  userId?: string;
+  items?: {
+    name?: string;
+    [key: string]: any;
+  }[];
+  [key: string]: any;
+}
 
 export const Route = createFileRoute("/admin-orders")({
   component: AdminOrders,
@@ -22,27 +34,25 @@ type OrderStatus =
   | "Delivered";
 
 function AdminOrders() {
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  const fetchOrders = async () => {
-    try {
-      const snapshot = await getDocs(collection(db, "orders"));
+  // 2. Fetch Orders
+const fetchOrders = async () => {
+  try {
+    const snapshot = await getDocs(collection(db, "orders"));
 
-      const data = snapshot.docs.map((orderDoc) => ({
-        id: orderDoc.id,
-        ...orderDoc.data(),
-      }));
+    const ordersData: Order[] = snapshot.docs.map((orderDoc) => ({
+      id: orderDoc.id,
+      ...orderDoc.data(),
+    }));
 
-      setOrders(data);
-    } catch (error) {
-      console.error("Orders fetch error:", error);
-      alert("Orders load nahi ho paaye.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    setOrders(ordersData);
+  } catch (error) {
+    console.error("Fetch orders error:", error);
+  }
+};
 
   useEffect(() => {
     fetchOrders();

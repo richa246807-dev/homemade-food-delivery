@@ -1,18 +1,21 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { TopBar } from "@/components/TopBar";
 import { Bike, Wallet, Star, MapPin, Clock, Navigation } from "lucide-react";
 import { useEffect, useState } from "react";
 import { auth, db } from "@/lib/firebase";
+
+import { onAuthStateChanged,signOut } from "firebase/auth";
+
 import {
   collection,
   query,
   where,
-  getDocs,
   onSnapshot,
+  updateDoc,
+  doc,
+  getDoc,
+  serverTimestamp,
 } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
-import { updateDoc, doc } from "firebase/firestore";
-import { getDoc } from "firebase/firestore";
 
 export const Route = createFileRoute("/delivery")({ component: Delivery });
 
@@ -21,70 +24,140 @@ function Delivery() {
   const [completedOrders, setCompletedOrders] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [isOnline, setIsOnline] = useState(true);
-  
-  useEffect(() => {
+  const navigate = useNavigate();
 
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   
-    const unsubscribe = onAuthStateChanged(auth, 
-      async(user) => {
-      console.log("Current User:", user);
+useEffect(() => {
+  let active = true;
+
+  let unsubscribeOrders: (() => void) | undefined;
+  let unsubscribeCompleted: (() => void) | undefined;
+
+  const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+    unsubscribeOrders?.();
+    unsubscribeCompleted?.();
+
+    unsubscribeOrders = undefined;
+    unsubscribeCompleted = undefined;
+
+    setAuthorized(false);
+    setDeliveryPartner(null);
+    setOrders([]);
+    setCompletedOrders([]);
+
+    if (!user) {
+      setAuthChecking(false);
+      navigate({ to: "/delivery-login", replace: true });
+      return;
+    }
+
+    try {
+      // Step 1: Verify user role
+      const userSnap = await getDoc(doc(db, "users", user.uid));
+
+      if (!active) return;
+
+      if (!userSnap.exists() || userSnap.data().role !== "delivery") {
+        await signOut(auth);
+
+        if (active) {
+          setAuthChecking(false);
+          navigate({ to: "/delivery-login", replace: true });
+        }
+        return;
+      }
+
       
-      if (!user) return;
-      console.log("User Email:", user.email);
-  
-      console.log("UID:", user.uid);
+      // Step 2: Verify delivery profile
       const partnerSnap = await getDoc(
         doc(db, "deliveryPartner", user.uid)
       );
       
-      if (partnerSnap.exists()) {
-        setDeliveryPartner(partnerSnap.data());
-        console.log("Partner Data:", partnerSnap.data());
+      if (!active) return;
+      
+      if (!partnerSnap.exists()) {
+        await signOut(auth);
+      
+        if (active) {
+          setAuthChecking(false);
+          alert("Delivery partner profile not found.");
+          navigate({ to: "/delivery-login", replace: true });
+        }
+        return;
       }
-  
-      const q = query(
+      
+      const partnerData = partnerSnap.data();
+      
+      setDeliveryPartner(partnerData);
+      setIsOnline(partnerData.isOnline ?? false);
+      
+
+      // Step 3: Fetch assigned active orders
+      const activeQuery = query(
         collection(db, "orders"),
         where("deliveryPartnerId", "==", user.uid),
-        where("status", "==", "Out for Delivery"),
+        where("status", "==", "Out for Delivery")
       );
-      
-      const completedQ = query(
+
+      // Step 4: Fetch completed orders
+      const completedQuery = query(
         collection(db, "orders"),
         where("deliveryPartnerId", "==", user.uid),
         where("status", "==", "Delivered")
       );
-      
-      onSnapshot(completedQ, (snap) => {
-        const completedData = snap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-      
-        setCompletedOrders(completedData);
+
+      unsubscribeOrders = onSnapshot(activeQuery, (snap) => {
+        if (!active) return;
+
+        setOrders(
+          snap.docs.map((item) => ({
+            id: item.id,
+            ...item.data(),
+          }))
+        );
       });
 
-      onSnapshot(q, (snap) => {
-        const data = snap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-      
-        setOrders(data);
-        console.log("Orders Found:", snap.size);
+      unsubscribeCompleted = onSnapshot(completedQuery, (snap) => {
+        if (!active) return;
+
+        setCompletedOrders(
+          snap.docs.map((item) => ({
+            id: item.id,
+            ...item.data(),
+          }))
+        );
       });
 
-      onSnapshot(completedQ, (snap) => {
-        const completedData = snap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-      
-        setCompletedOrders(completedData);
-      });
-    });
-   return () => unsubscribe();
+      setAuthorized(true);
 
-  }, []);
+    } catch (error) {
+      console.error("Delivery Dashboard Error:", error);
+
+      if (active) {
+        setAuthorized(false);
+        setAuthChecking(false);
+        alert("Unable to verify delivery account.");
+        navigate({ to: "/delivery-login", replace: true });
+      }
+
+      return;
+    }
+
+    if (active) {
+      setAuthChecking(false);
+    }
+  });
+
+  return () => {
+    active = false;
+    unsubscribeAuth();
+    unsubscribeOrders?.();
+    unsubscribeCompleted?.();
+  };
+}, [navigate]);
+
 
   let total = 0;
 
@@ -97,6 +170,48 @@ let totalDistance = 0;
 completedOrders.forEach((order) => {
   totalDistance += order.distance || 0;
 });
+
+
+const handleLogout = async () => {
+  try {
+    await signOut(auth);
+    navigate({ to: "/delivery-login", replace: true });
+  } catch (error) {
+    console.error("Delivery logout error:", error);
+    alert("Unable to logout.");
+  }
+};
+
+
+const toggleOnlineStatus = async () => {
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("Please login first");
+    return;
+  }
+
+  const newStatus = !isOnline;
+
+  try {
+    await updateDoc(
+      doc(db, "deliveryPartner", user.uid),
+      {
+        isOnline: newStatus,
+      }
+    );
+
+    setIsOnline(newStatus);
+
+    alert(newStatus ? "You are Online" : "You are Offline");
+
+  } catch (error) {
+    console.error("Online status update failed:", error);
+    alert("Unable to update status");
+  }
+};
+
+
   const markDelivered = async (orderId: string) => {
     await updateDoc(
       doc(db, "orders", orderId),
@@ -112,10 +227,28 @@ completedOrders.forEach((order) => {
     alert("Order Delivered");
   };
 
+  if (authChecking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Checking delivery authorization...
+      </div>
+    );
+  }
+  
+  if (!authorized) {
+    return null;
+  }
 
   return (
     <div className="phone-frame flex flex-col bg-background">
-      <TopBar title="Delivery Dashboard" back={false} />
+    <div className="flex justify-end px-4 pt-3">
+  <button
+    onClick={handleLogout}
+    className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white"
+  >
+    Logout
+  </button>
+</div>
       <div className="px-4 pt-3 pb-2 flex items-center gap-3">
       <div className="h-12 w-12 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold">
   {deliveryPartner?.name
@@ -130,8 +263,9 @@ completedOrders.forEach((order) => {
 </div>
           <div className="text-[11px] text-muted-foreground flex items-center gap-1"><Star className="h-3 w-3 fill-warning text-warning" /> {completedOrders.length} deliveries</div>
         </div>
+
         <label
-  onClick={() => setIsOnline(!isOnline)}
+  onClick={toggleOnlineStatus}
   className="flex items-center gap-2 text-xs font-semibold cursor-pointer"
 >
   <span className={isOnline ? "text-success" : "text-red-500"}>

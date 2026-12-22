@@ -1,6 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import logo from "@/assets/logo.png";
-import { User, ChefHat, Bike, Shield, ChevronRight } from "lucide-react";
+import {
+  User,
+  ChefHat,
+  Bike,
+  Shield,
+  ChevronRight,
+} from "lucide-react";
 
 export const Route = createFileRoute("/role")({
   component: Role,
@@ -11,32 +17,36 @@ const roles = [
     i: User,
     t: "I'm a Customer",
     s: "Order homemade food",
-    to: "/login",
+    role: "customer",
   },
   {
     i: ChefHat,
     t: "I'm a Home Chef",
     s: "Sell from your kitchen",
-    to: "/login",
+    role: "chef",
   },
   {
     i: Bike,
     t: "I'm a Delivery Partner",
     s: "Earn flexible hours",
-    to: "/login",
+    role: "delivery",
   },
   {
     i: Shield,
     t: "Admin",
     s: "Manage platform",
-    to: "/login",
+    role: "admin",
   },
 ];
 
 function Role() {
   return (
     <div className="phone-frame flex flex-col bg-background px-6 pt-12">
-      <img src={logo} alt="GharKaKhana Logo" className="h-14 w-14" />
+      <img
+        src={logo}
+        alt="GharKaKhana Logo"
+        className="h-14 w-14"
+      />
 
       <h1 className="mt-4 text-2xl font-bold">
         Welcome to GharKaKhana
@@ -52,8 +62,9 @@ function Role() {
 
           return (
             <Link
-              key={r.t}
-              to={r.to}
+              key={r.role}
+              to="/login"
+              search={{ role: r.role }}
               className="flex items-center gap-4 rounded-2xl border-2 border-border bg-card p-4 active:border-primary"
             >
               <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">

@@ -134,14 +134,28 @@ function Profile() {
         { icon: Gift, label: "Refer & Earn ₹100", to: "/refer" },
       ],
     },
+    
     {
       title: "Switch role",
       items: [
-        { icon: ChefHat, label: "Home Chef Dashboard", to: "/chef-dashboard" },
-        { icon: Bike, label: "Delivery Partner", to: "/delivery" },
-        { icon: Shield, label: "Admin Dashboard", to: "/admin" },
+        {
+          icon: ChefHat,
+          label: "Home Chef Dashboard",
+          to: "/chef-dashboard",
+        },
+        {
+          icon: Bike,
+          label: "Delivery Partner Login",
+          to: "/delivery-login",
+        },
+        {
+          icon: Shield,
+          label: "Admin Login",
+          to: "/admin-login",
+        },
       ],
     },
+    
     {
       title: "Help & Settings",
       items: [

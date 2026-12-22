@@ -43,6 +43,7 @@ import { Route as FestivalRouteImport } from './routes/festival'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as EditProfileRouteImport } from './routes/edit-profile'
 import { Route as DeliveryNavigationRouteImport } from './routes/delivery-navigation'
+import { Route as DeliveryLoginRouteImport } from './routes/delivery-login'
 import { Route as DeliveryHistoryRouteImport } from './routes/delivery-history'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as ChefsRouteImport } from './routes/chefs'
@@ -52,12 +53,15 @@ import { Route as ChefEarningsRouteImport } from './routes/chef-earnings'
 import { Route as ChefDashboardRouteImport } from './routes/chef-dashboard'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as BecomeDeliveryRouteImport } from './routes/become-delivery'
+import { Route as BecomeChefRouteImport } from './routes/become-chef'
 import { Route as AiHealthReportRouteImport } from './routes/ai-health-report'
 import { Route as AdminUsersRouteImport } from './routes/admin-users'
 import { Route as AdminSettingsRouteImport } from './routes/admin-settings'
 import { Route as AdminRestaurantsRouteImport } from './routes/admin-restaurants'
 import { Route as AdminReportsRouteImport } from './routes/admin-reports'
 import { Route as AdminOrdersRouteImport } from './routes/admin-orders'
+import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AdminDashboardRouteImport } from './routes/admin-dashboard'
 import { Route as AdminCouponsRouteImport } from './routes/admin-coupons'
 import { Route as AdminChefsRouteImport } from './routes/admin-chefs'
@@ -241,6 +245,11 @@ const DeliveryNavigationRoute = DeliveryNavigationRouteImport.update({
   path: '/delivery-navigation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeliveryLoginRoute = DeliveryLoginRouteImport.update({
+  id: '/delivery-login',
+  path: '/delivery-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DeliveryHistoryRoute = DeliveryHistoryRouteImport.update({
   id: '/delivery-history',
   path: '/delivery-history',
@@ -286,6 +295,16 @@ const CartRoute = CartRouteImport.update({
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BecomeDeliveryRoute = BecomeDeliveryRouteImport.update({
+  id: '/become-delivery',
+  path: '/become-delivery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BecomeChefRoute = BecomeChefRouteImport.update({
+  id: '/become-chef',
+  path: '/become-chef',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AiHealthReportRoute = AiHealthReportRouteImport.update({
   id: '/ai-health-report',
   path: '/ai-health-report',
@@ -314,6 +333,11 @@ const AdminReportsRoute = AdminReportsRouteImport.update({
 const AdminOrdersRoute = AdminOrdersRouteImport.update({
   id: '/admin-orders',
   path: '/admin-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin-login',
+  path: '/admin-login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
@@ -385,12 +409,15 @@ export interface FileRoutesByFullPath {
   '/admin-chefs': typeof AdminChefsRoute
   '/admin-coupons': typeof AdminCouponsRoute
   '/admin-dashboard': typeof AdminDashboardRoute
+  '/admin-login': typeof AdminLoginRoute
   '/admin-orders': typeof AdminOrdersRoute
   '/admin-reports': typeof AdminReportsRoute
   '/admin-restaurants': typeof AdminRestaurantsRoute
   '/admin-settings': typeof AdminSettingsRoute
   '/admin-users': typeof AdminUsersRoute
   '/ai-health-report': typeof AiHealthReportRoute
+  '/become-chef': typeof BecomeChefRoute
+  '/become-delivery': typeof BecomeDeliveryRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/chef-dashboard': typeof ChefDashboardRoute
@@ -400,6 +427,7 @@ export interface FileRoutesByFullPath {
   '/chefs': typeof ChefsRoute
   '/delivery': typeof DeliveryRoute
   '/delivery-history': typeof DeliveryHistoryRoute
+  '/delivery-login': typeof DeliveryLoginRoute
   '/delivery-navigation': typeof DeliveryNavigationRoute
   '/edit-profile': typeof EditProfileRoute
   '/favorites': typeof FavoritesRoute
@@ -448,12 +476,15 @@ export interface FileRoutesByTo {
   '/admin-chefs': typeof AdminChefsRoute
   '/admin-coupons': typeof AdminCouponsRoute
   '/admin-dashboard': typeof AdminDashboardRoute
+  '/admin-login': typeof AdminLoginRoute
   '/admin-orders': typeof AdminOrdersRoute
   '/admin-reports': typeof AdminReportsRoute
   '/admin-restaurants': typeof AdminRestaurantsRoute
   '/admin-settings': typeof AdminSettingsRoute
   '/admin-users': typeof AdminUsersRoute
   '/ai-health-report': typeof AiHealthReportRoute
+  '/become-chef': typeof BecomeChefRoute
+  '/become-delivery': typeof BecomeDeliveryRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/chef-dashboard': typeof ChefDashboardRoute
@@ -463,6 +494,7 @@ export interface FileRoutesByTo {
   '/chefs': typeof ChefsRoute
   '/delivery': typeof DeliveryRoute
   '/delivery-history': typeof DeliveryHistoryRoute
+  '/delivery-login': typeof DeliveryLoginRoute
   '/delivery-navigation': typeof DeliveryNavigationRoute
   '/edit-profile': typeof EditProfileRoute
   '/favorites': typeof FavoritesRoute
@@ -512,12 +544,15 @@ export interface FileRoutesById {
   '/admin-chefs': typeof AdminChefsRoute
   '/admin-coupons': typeof AdminCouponsRoute
   '/admin-dashboard': typeof AdminDashboardRoute
+  '/admin-login': typeof AdminLoginRoute
   '/admin-orders': typeof AdminOrdersRoute
   '/admin-reports': typeof AdminReportsRoute
   '/admin-restaurants': typeof AdminRestaurantsRoute
   '/admin-settings': typeof AdminSettingsRoute
   '/admin-users': typeof AdminUsersRoute
   '/ai-health-report': typeof AiHealthReportRoute
+  '/become-chef': typeof BecomeChefRoute
+  '/become-delivery': typeof BecomeDeliveryRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/chef-dashboard': typeof ChefDashboardRoute
@@ -527,6 +562,7 @@ export interface FileRoutesById {
   '/chefs': typeof ChefsRoute
   '/delivery': typeof DeliveryRoute
   '/delivery-history': typeof DeliveryHistoryRoute
+  '/delivery-login': typeof DeliveryLoginRoute
   '/delivery-navigation': typeof DeliveryNavigationRoute
   '/edit-profile': typeof EditProfileRoute
   '/favorites': typeof FavoritesRoute
@@ -577,12 +613,15 @@ export interface FileRouteTypes {
     | '/admin-chefs'
     | '/admin-coupons'
     | '/admin-dashboard'
+    | '/admin-login'
     | '/admin-orders'
     | '/admin-reports'
     | '/admin-restaurants'
     | '/admin-settings'
     | '/admin-users'
     | '/ai-health-report'
+    | '/become-chef'
+    | '/become-delivery'
     | '/cart'
     | '/checkout'
     | '/chef-dashboard'
@@ -592,6 +631,7 @@ export interface FileRouteTypes {
     | '/chefs'
     | '/delivery'
     | '/delivery-history'
+    | '/delivery-login'
     | '/delivery-navigation'
     | '/edit-profile'
     | '/favorites'
@@ -640,12 +680,15 @@ export interface FileRouteTypes {
     | '/admin-chefs'
     | '/admin-coupons'
     | '/admin-dashboard'
+    | '/admin-login'
     | '/admin-orders'
     | '/admin-reports'
     | '/admin-restaurants'
     | '/admin-settings'
     | '/admin-users'
     | '/ai-health-report'
+    | '/become-chef'
+    | '/become-delivery'
     | '/cart'
     | '/checkout'
     | '/chef-dashboard'
@@ -655,6 +698,7 @@ export interface FileRouteTypes {
     | '/chefs'
     | '/delivery'
     | '/delivery-history'
+    | '/delivery-login'
     | '/delivery-navigation'
     | '/edit-profile'
     | '/favorites'
@@ -703,12 +747,15 @@ export interface FileRouteTypes {
     | '/admin-chefs'
     | '/admin-coupons'
     | '/admin-dashboard'
+    | '/admin-login'
     | '/admin-orders'
     | '/admin-reports'
     | '/admin-restaurants'
     | '/admin-settings'
     | '/admin-users'
     | '/ai-health-report'
+    | '/become-chef'
+    | '/become-delivery'
     | '/cart'
     | '/checkout'
     | '/chef-dashboard'
@@ -718,6 +765,7 @@ export interface FileRouteTypes {
     | '/chefs'
     | '/delivery'
     | '/delivery-history'
+    | '/delivery-login'
     | '/delivery-navigation'
     | '/edit-profile'
     | '/favorites'
@@ -767,12 +815,15 @@ export interface RootRouteChildren {
   AdminChefsRoute: typeof AdminChefsRoute
   AdminCouponsRoute: typeof AdminCouponsRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminRestaurantsRoute: typeof AdminRestaurantsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AiHealthReportRoute: typeof AiHealthReportRoute
+  BecomeChefRoute: typeof BecomeChefRoute
+  BecomeDeliveryRoute: typeof BecomeDeliveryRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   ChefDashboardRoute: typeof ChefDashboardRoute
@@ -782,6 +833,7 @@ export interface RootRouteChildren {
   ChefsRoute: typeof ChefsRoute
   DeliveryRoute: typeof DeliveryRoute
   DeliveryHistoryRoute: typeof DeliveryHistoryRoute
+  DeliveryLoginRoute: typeof DeliveryLoginRoute
   DeliveryNavigationRoute: typeof DeliveryNavigationRoute
   EditProfileRoute: typeof EditProfileRoute
   FavoritesRoute: typeof FavoritesRoute
@@ -1063,6 +1115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DeliveryNavigationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/delivery-login': {
+      id: '/delivery-login'
+      path: '/delivery-login'
+      fullPath: '/delivery-login'
+      preLoaderRoute: typeof DeliveryLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/delivery-history': {
       id: '/delivery-history'
       path: '/delivery-history'
@@ -1126,6 +1185,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/become-delivery': {
+      id: '/become-delivery'
+      path: '/become-delivery'
+      fullPath: '/become-delivery'
+      preLoaderRoute: typeof BecomeDeliveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/become-chef': {
+      id: '/become-chef'
+      path: '/become-chef'
+      fullPath: '/become-chef'
+      preLoaderRoute: typeof BecomeChefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ai-health-report': {
       id: '/ai-health-report'
       path: '/ai-health-report'
@@ -1166,6 +1239,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-orders'
       fullPath: '/admin-orders'
       preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-login': {
+      id: '/admin-login'
+      path: '/admin-login'
+      fullPath: '/admin-login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-dashboard': {
@@ -1263,12 +1343,15 @@ const rootRouteChildren: RootRouteChildren = {
   AdminChefsRoute: AdminChefsRoute,
   AdminCouponsRoute: AdminCouponsRoute,
   AdminDashboardRoute: AdminDashboardRoute,
+  AdminLoginRoute: AdminLoginRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminRestaurantsRoute: AdminRestaurantsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AiHealthReportRoute: AiHealthReportRoute,
+  BecomeChefRoute: BecomeChefRoute,
+  BecomeDeliveryRoute: BecomeDeliveryRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   ChefDashboardRoute: ChefDashboardRoute,
@@ -1278,6 +1361,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChefsRoute: ChefsRoute,
   DeliveryRoute: DeliveryRoute,
   DeliveryHistoryRoute: DeliveryHistoryRoute,
+  DeliveryLoginRoute: DeliveryLoginRoute,
   DeliveryNavigationRoute: DeliveryNavigationRoute,
   EditProfileRoute: EditProfileRoute,
   FavoritesRoute: FavoritesRoute,
