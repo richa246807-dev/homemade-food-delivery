@@ -15,6 +15,7 @@ import {
   query,
   updateDoc,
   where,
+  serverTimestamp,
 } from "firebase/firestore";
 
 import { auth, db } from "@/lib/firebase";
@@ -71,6 +72,10 @@ function isToday(order: AnyData): boolean {
 
 function ChefDash() {
   const navigate = useNavigate();
+  const [kitchenLatitude, setKitchenLatitude] = useState<number | null>(null);
+const [kitchenLongitude, setKitchenLongitude] = useState<number | null>(null);
+const [kitchenAccuracy, setKitchenAccuracy] = useState<number | null>(null);
+const [savingKitchenLocation, setSavingKitchenLocation] = useState(false);
 
   const [avgRating, setAvgRating] = useState("0");
   const [reviewCount, setReviewCount] = useState(0);
@@ -91,6 +96,87 @@ function ChefDash() {
   const [updating, setUpdating] = useState<string | null>(null);
   const [statusLoading, setStatusLoading] = useState(false);
 
+  const detectKitchenLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Your browser does not support location detection.");
+      return;
+    }
+  
+    if (!chefUid) {
+      alert("Chef profile not found.");
+      return;
+    }
+  
+    setSavingKitchenLocation(true);
+  
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const latitude = position.coords.latitude;
+          const longitude = position.coords.longitude;
+          const accuracy = position.coords.accuracy;
+  
+          await updateDoc(doc(db, "chefs", chefUid), {
+            latitude,
+            longitude,
+            locationAccuracy: accuracy,
+            locationUpdatedAt: serverTimestamp(),
+          });
+  
+          setKitchenLatitude(latitude);
+          setKitchenLongitude(longitude);
+          setKitchenAccuracy(accuracy);
+  
+          setChefData((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  latitude,
+                  longitude,
+                  locationAccuracy: accuracy,
+                }
+              : prev
+          );
+  
+          alert("Kitchen location saved successfully!");
+        } catch (error) {
+          console.error("Kitchen location error:", error);
+          alert("Unable to save kitchen location.");
+        } finally {
+          setSavingKitchenLocation(false);
+        }
+      },
+      (error) => {
+        console.error("Location detection error:", error);
+        alert("Location detect nahi hui. Please location permission allow karein.");
+        setSavingKitchenLocation(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+      }
+    );
+  };
+
+  // location load //
+  useEffect(() => {
+    if (chefData) {
+      setKitchenLatitude(
+        typeof chefData.latitude === "number" ? chefData.latitude : null
+      );
+  
+      setKitchenLongitude(
+        typeof chefData.longitude === "number" ? chefData.longitude : null
+      );
+  
+      setKitchenAccuracy(
+        typeof chefData.locationAccuracy === "number"
+          ? chefData.locationAccuracy
+          : null
+      );
+    }
+  }, [chefData]);
   // =====================================
   // 1. CHEF AUTHENTICATION AND APPROVAL
   // =====================================
@@ -584,6 +670,75 @@ function ChefDash() {
 
       </div>
 
+      {/* KITCHEN LOCATION */}
+
+      <section className="px-4 pt-3">
+
+        <div className="rounded-2xl border border-border bg-card p-4">
+
+          <div className="flex items-center gap-2">
+            <span className="text-xl">📍</span>
+
+            <h3 className="text-sm font-bold">
+              Kitchen Location
+            </h3>
+          </div>
+
+          <p className="mt-1 text-xs text-muted-foreground">
+            Save your kitchen location so nearby customers can find you.
+          </p>
+
+          {kitchenLatitude !== null &&
+          kitchenLongitude !== null ? (
+
+            <div className="mt-3 rounded-xl bg-green-50 p-3 text-xs text-green-700">
+
+              <p className="font-bold">
+                ✓ Kitchen Location Saved
+              </p>
+
+              <p className="mt-2">
+                Latitude: {kitchenLatitude}
+              </p>
+
+              <p>
+                Longitude: {kitchenLongitude}
+              </p>
+
+              {kitchenAccuracy !== null && (
+                <p className="mt-1">
+                  Accuracy: Approximately {Math.round(kitchenAccuracy)} meters
+                </p>
+              )}
+
+            </div>
+
+          ) : (
+
+            <p className="mt-3 text-xs text-orange-600">
+              Kitchen location not added yet.
+            </p>
+
+          )}
+
+          <button
+            type="button"
+            onClick={detectKitchenLocation}
+            disabled={savingKitchenLocation}
+            className="mt-4 w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            {savingKitchenLocation
+              ? "Detecting Location..."
+              : kitchenLatitude !== null
+                ? "Update Kitchen Location"
+                : "Detect My Kitchen Location"}
+          </button>
+
+        </div>
+
+      </section>
+
+      
       {/* EARNINGS CARD */}
 
       <div className="px-4 pt-2">

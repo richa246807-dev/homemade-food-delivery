@@ -22,6 +22,10 @@ export const Route = createFileRoute("/addresses")({
 
 function Addresses() {
   const navigate = useNavigate();
+  const [latitude, setLatitude] = useState<number | null>(null);
+const [longitude, setLongitude] = useState<number | null>(null);
+const [locationAccuracy, setLocationAccuracy] = useState<number | null>(null);
+const [detectingLocation, setDetectingLocation] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -99,7 +103,61 @@ function Addresses() {
     setStateName(address.state || "");
     setPincode(address.pincode || "");
     setAddressType(address.addressType || "Home");
+    setLatitude(
+      typeof address.latitude === "number" ? address.latitude : null
+    );
+    setLongitude(
+      typeof address.longitude === "number" ? address.longitude : null
+    );
+    setLocationAccuracy(
+      typeof address.locationAccuracy === "number"
+        ? address.locationAccuracy
+        : null
+    );
     setShowForm(true);
+  };
+
+  const detectCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Your browser does not support location detection.");
+      return;
+    }
+  
+    setDetectingLocation(true);
+  
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+  
+        setLatitude(lat);
+        setLongitude(lng);
+        setLocationAccuracy(accuracy);
+  
+        setDetectingLocation(false);
+  
+        alert(
+          `Location detected successfully!\nAccuracy: approximately ${Math.round(accuracy)} meters`
+        );
+      },
+      (error) => {
+        setDetectingLocation(false);
+  
+        if (error.code === error.PERMISSION_DENIED) {
+          alert("Location permission denied. Please allow location access.");
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          alert("Your current location is unavailable.");
+        } else {
+          alert("Location detection timed out. Please try again.");
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+      }
+    );
   };
 
   const saveAddress = async () => {
@@ -121,9 +179,22 @@ function Addresses() {
     }
 
     const data = {
-      fullName, phone, houseNo, apartment, landmark,
-      city, state: stateName, pincode, addressType,
+      fullName,
+      phone,
+      houseNo,
+      apartment,
+      landmark,
+      city,
+      state: stateName,
+      pincode,
+      addressType,
+      latitude,
+      longitude,
+      locationAccuracy,
     };
+   
+   
+   
 
     try {
       setSaving(true);
@@ -247,6 +318,27 @@ function Addresses() {
 
         {showForm && (
           <div className="mt-4 rounded-xl border p-4 space-y-3">
+            <button
+  type="button"
+  onClick={detectCurrentLocation}
+  disabled={detectingLocation}
+  className="w-full rounded-xl border border-primary bg-primary/5 text-primary py-3 font-semibold disabled:opacity-60"
+>
+  {detectingLocation
+    ? "Detecting Location..."
+    : "📍 Use My Current Location"}
+</button>
+
+{latitude !== null && longitude !== null && (
+  <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+    <p className="font-semibold">✓ Location detected</p>
+    <p>Latitude: {latitude}</p>
+    <p>Longitude: {longitude}</p>
+    <p>
+      Accuracy: approximately {Math.round(locationAccuracy || 0)} meters
+    </p>
+  </div>
+)}
             <input placeholder="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={field} />
             <input placeholder="Phone Number" inputMode="numeric" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value)} className={field} />
             <input placeholder="House / Flat No" value={houseNo} onChange={(e) => setHouseNo(e.target.value)} className={field} />

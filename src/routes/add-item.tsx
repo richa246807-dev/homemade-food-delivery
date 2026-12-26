@@ -1,161 +1,274 @@
-import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { collection, addDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { db, auth } from "@/lib/firebase";
+import {
+  collection,
+  getDocs,
+  query,
+  where,
+} from "firebase/firestore";
+import { onAuthStateChanged } from "firebase/auth";
 import { TopBar } from "@/components/TopBar";
-import { Camera } from "lucide-react";
-import { auth } from "@/lib/firebase";
+import { DishCard } from "@/components/DishCard";
+import { MapPin } from "lucide-react";
 
 export const Route = createFileRoute("/add-item")({
-    component: AddItem,
-  });
+  component: StreetFood,
+});
 
-  function AddItem() {
-    const navigate = useNavigate();
-  
-    const [dishName, setDishName] = useState("");
-    const [price, setPrice] = useState("");
-    const [description, setDescription] = useState("");
-    const [imageUrl, setImageUrl] = useState("");
-    const handleImageUpload = async (e: any) => {
-      const file = e.target.files[0];
-    
-      if (!file) return;
-    
-      const formData = new FormData();
-    
-      formData.append("file", file);
-      formData.append(
-        "upload_preset",
-        "Dish-images"
-      );
-    
-      const res = await fetch(
-        "https://api.cloudinary.com/v1_1/dqnkdh2ku/image/upload",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-    
-      const data = await res.json();
-    
-      setImageUrl(data.secure_url);
-    
-      alert("Image Uploaded Successfully");
-    }; 
+// Distance calculation in kilometres
+function calculateDistance(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
 
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
 
-    const handlePublish = async () => {
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function StreetFood() {
+  const [streetFoods, setStreetFoods] = useState<any[]>([]);
+  const [radius, setRadius] = useState(25);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [customerLocation, setCustomerLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+
+  useEffect(() => {
+    let unsubscribe = () => {};
+
+    const loadStreetFood = async (userId: string) => {
       try {
-        if (!dishName || !price) {
-          alert("Please enter Dish Name and Price");
+        setLoading(true);
+        setError("");
+
+        // 1. Fetch customer's default address
+        const addressQuery = query(
+          collection(db, "addresses"),
+          where("userId", "==", userId),
+          where("isDefault", "==", true)
+        );
+
+        const addressSnap = await getDocs(addressQuery);
+
+        if (addressSnap.empty) {
+          setCustomerLocation(null);
+          setStreetFoods([]);
+          setError("Please add a default address to find nearby street food.");
           return;
         }
-  
-        await addDoc(collection(db, "dishes"), {
-          name: dishName,
-          price: Number(price),
-          description: description,
-          imageUrl,
-          chefId: auth.currentUser?.uid,
-          
-          rating: 4.5,
-          chefName: "Priya's Kitchen",
-          available: true,
-          createdAt: new Date(),
+
+        const addressData = addressSnap.docs[0].data();
+
+        if (
+          typeof addressData.latitude !== "number" ||
+          typeof addressData.longitude !== "number"
+        ) {
+          setCustomerLocation(null);
+          setStreetFoods([]);
+          setError("Your default address does not have GPS location. Please update it.");
+          return;
+        }
+
+        const customerLat = addressData.latitude;
+        const customerLon = addressData.longitude;
+
+        setCustomerLocation({
+          latitude: customerLat,
+          longitude: customerLon,
         });
-  
-        alert("Dish Added Successfully!");
-  
-        navigate({ to: "/chef-dashboard" });
-      } catch (error) {
-        console.error(error);
-        alert("Failed to add dish");
+
+        // 2. Fetch available street food dishes
+        const dishQuery = query(
+          collection(db, "dishes"),
+          where("available", "==", true),
+          where("isStreetFood", "==", true)
+        );
+
+        const dishSnap = await getDocs(dishQuery);
+
+        // 3. Fetch approved and active chefs
+        const chefQuery = query(
+          collection(db, "chefs"),
+          where("status", "==", "approved"),
+          where("isActive", "==", true)
+        );
+
+        const chefSnap = await getDocs(chefQuery);
+
+        const chefs: any[] = chefSnap.docs.map((chefDoc) => ({
+          id: chefDoc.id,
+          ...chefDoc.data(),
+        }));
+
+        // 4. Match dishes with their chef and calculate distance
+        const nearbyFoods = dishSnap.docs
+          .map((dishDoc) => {
+            const dish: any = {
+              id: dishDoc.id,
+              ...dishDoc.data(),
+            };
+
+            const chef = chefs.find(
+              (item) =>
+                item.id === dish.chefId ||
+                item.uid === dish.chefId
+            );
+
+            if (!chef) return null;
+            if (chef.isOpen === false) return null;
+
+            if (
+              typeof chef.latitude !== "number" ||
+              typeof chef.longitude !== "number"
+            ) {
+              return null;
+            }
+
+            const distance = calculateDistance(
+              customerLat,
+              customerLon,
+              chef.latitude,
+              chef.longitude
+            );
+
+            return {
+              ...dish,
+              chefName: chef.name || dish.chefName || "Local Chef",
+              kitchenName: chef.kitchenName || "",
+              distance,
+              distanceLabel:
+                distance < 1
+                  ? `${Math.round(distance * 1000)} m away`
+                  : `${distance.toFixed(1)} km away`,
+            };
+          })
+          .filter((item): item is NonNullable<typeof item> => item !== null)
+          .sort((a, b) => a.distance - b.distance);
+
+        setStreetFoods(nearbyFoods);
+      } catch (err) {
+        console.error("Street Food Error:", err);
+        setError("Unable to load nearby street food. Please try again.");
+      } finally {
+        setLoading(false);
       }
     };
 
-    return (
-        <div className="phone-frame flex flex-col bg-background">
-          <TopBar title="Add Food Item" />
-    
-          <div className="flex-1 overflow-y-auto px-4 pt-3 pb-4 space-y-4">
-    
-          <div className="aspect-[16/10] rounded-2xl border-2 border-dashed border-border bg-card flex items-center justify-center overflow-hidden">
-  {imageUrl ? (
-    <img
-      src={imageUrl}
-      alt="Dish"
-      className="h-full w-full object-cover"
-    />
-  ) : (
-    <div className="flex flex-col items-center text-muted-foreground">
-      <label className="aspect-[16/10] rounded-2xl border-2 border-dashed border-border bg-card flex flex-col items-center justify-center cursor-pointer">
-      <Camera className="h-8 w-8" />
-      <span className="mt-2 text-sm font-semibold">
-        Upload Food Photo
-      </span>
-      <input
-    type="file"
-    accept="image/*"
-    onChange={handleImageUpload}
-    className="hidden"
-  />
-  </label>
-    </div>
-  )}
-</div>
+    unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loadStreetFood(user.uid);
+      } else {
+        setCustomerLocation(null);
+        setStreetFoods([]);
+        setError("Please login to find nearby street food.");
+        setLoading(false);
+      }
+    });
 
-            <div>
-              <label className="text-xs font-bold uppercase">
-                Dish Name
-              </label>
-    
-              <input
-                value={dishName}
-                onChange={(e) => setDishName(e.target.value)}
-                placeholder="Paneer Tikka"
-                className="mt-1 h-11 w-full rounded-xl border px-3"
-              />
-            </div>
-    
-            <div>
-              <label className="text-xs font-bold uppercase">
-                Price
-              </label>
-    
-              <input
-                type="number"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="199"
-                className="mt-1 h-11 w-full rounded-xl border px-3"
-              />
-            </div>
-    
-            <div>
-              <label className="text-xs font-bold uppercase">
-                Description
-              </label>
-              const [imageUrl, setImageUrl] = useState("");
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Fresh homemade paneer tikka"
-                className="mt-1 w-full h-24 rounded-xl border p-3"
-              />
-            </div>
-    
-          </div>
-    
-          <div className="border-t p-4">
-            <button
-              onClick={handlePublish}
-              className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-semibold"
-            >
-              Publish to Menu
-            </button>
+    return () => unsubscribe();
+  }, []);
+
+  const filteredFoods = streetFoods.filter(
+    (dish) => dish.distance <= radius
+  );
+
+  return (
+    <div className="phone-frame flex flex-col bg-background">
+      <TopBar title="🌮 Street Food" />
+
+      <div className="flex-1 overflow-y-auto p-4">
+        <div className="rounded-2xl bg-orange-50 border border-orange-200 p-4 mb-5">
+          <h2 className="font-bold text-lg text-orange-900">
+            Street Food Near You
+          </h2>
+          <p className="text-sm text-orange-800 mt-1">
+            Discover nearby street food vendors and their dishes.
+          </p>
+
+          {customerLocation && (
+            <p className="text-xs text-orange-800 mt-2 flex items-center gap-1">
+              <MapPin size={14} />
+              Your saved location is being used.
+            </p>
+          )}
+        </div>
+
+        {/* Radius Filter */}
+        <div className="mb-5">
+          <p className="text-sm font-semibold mb-2">
+            Search Radius
+          </p>
+
+          <div className="flex gap-2">
+            {[2, 5, 10, 25].map((km) => (
+              <button
+                key={km}
+                onClick={() => setRadius(km)}
+                className={`flex-1 rounded-xl py-2 text-sm font-semibold border ${
+                  radius === km
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card border-border"
+                }`}
+              >
+                {km} km
+              </button>
+            ))}
           </div>
         </div>
-      );
-    }
+
+        {loading ? (
+          <p className="text-center py-8 text-muted-foreground">
+            Finding nearby street food...
+          </p>
+        ) : error ? (
+          <p className="text-center py-8 text-sm text-red-500">
+            {error}
+          </p>
+        ) : filteredFoods.length === 0 ? (
+          <div className="text-center py-10">
+            <MapPin className="mx-auto mb-3 text-muted-foreground" size={32} />
+            <p className="font-semibold">
+              No Street Food Found
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">
+              No street food vendors found within {radius} km.
+              Try increasing your search radius.
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground mb-3">
+              {filteredFoods.length} street food items found
+            </p>
+
+            <div className="grid grid-cols-2 gap-3">
+              {filteredFoods.map((dish) => (
+                <div key={dish.id} className="relative">
+                  <DishCard dish={dish} />
+
+                  <div className="mt-1 text-xs font-semibold text-orange-600 flex items-center gap-1">
+                    <MapPin size={12} />
+                    {dish.distanceLabel}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

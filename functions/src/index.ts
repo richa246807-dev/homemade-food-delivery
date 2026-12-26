@@ -67,17 +67,15 @@ export const updateOrderStatus = onCall(async (request) => {
       status,
       updatedAt: FieldValue.serverTimestamp(),
     });
-
     if (order.userId) {
       const notificationRef = db.collection("notifications").doc();
-
       transaction.set(notificationRef, {
         userId: order.userId,
         title: "Order Update",
         message: `Your order is now ${status}`,
         icon: status === "Preparing" ? "🍳" :
           status === "Out for Delivery" ? "🚴" :
-          status === "Delivered" ? "🎉" : "📦",
+            status === "Delivered" ? "🎉" : "📦",
         read: false,
         createdAt: FieldValue.serverTimestamp(),
       });
@@ -133,6 +131,7 @@ export const creditDeliveryCoins = onDocumentUpdated(
 
       transaction.update(userRef, {
         rewardCoins: FieldValue.increment(10),
+        earnedCoins: FieldValue.increment(10),
       });
 
       transaction.update(orderRef, {

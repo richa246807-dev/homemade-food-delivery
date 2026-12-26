@@ -119,7 +119,7 @@ function Profile() {
       title: "Your Activity",
       items: [
         { icon: ShoppingBag, label: "Order History", to: "/orders" },
-        { icon: Heart, label: "Favourites", to: "/" },
+        { icon: Heart, label: "Favorites", to: "/favorites" },
         { icon: MapPin, label: "Saved Addresses", to: "/addresses" },
       ],
     },
@@ -140,8 +140,8 @@ function Profile() {
       items: [
         {
           icon: ChefHat,
-          label: "Home Chef Dashboard",
-          to: "/chef-dashboard",
+          label: "Chef Login",
+          to: "/chef-login",
         },
         {
           icon: Bike,

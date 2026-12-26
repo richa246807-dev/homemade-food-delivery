@@ -49,6 +49,7 @@ import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as ChefsRouteImport } from './routes/chefs'
 import { Route as ChefReviewsRouteImport } from './routes/chef-reviews'
 import { Route as ChefOrdersRouteImport } from './routes/chef-orders'
+import { Route as ChefLoginRouteImport } from './routes/chef-login'
 import { Route as ChefEarningsRouteImport } from './routes/chef-earnings'
 import { Route as ChefDashboardRouteImport } from './routes/chef-dashboard'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -275,6 +276,11 @@ const ChefOrdersRoute = ChefOrdersRouteImport.update({
   path: '/chef-orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChefLoginRoute = ChefLoginRouteImport.update({
+  id: '/chef-login',
+  path: '/chef-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChefEarningsRoute = ChefEarningsRouteImport.update({
   id: '/chef-earnings',
   path: '/chef-earnings',
@@ -422,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/chef-dashboard': typeof ChefDashboardRoute
   '/chef-earnings': typeof ChefEarningsRoute
+  '/chef-login': typeof ChefLoginRoute
   '/chef-orders': typeof ChefOrdersRoute
   '/chef-reviews': typeof ChefReviewsRoute
   '/chefs': typeof ChefsRoute
@@ -489,6 +496,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/chef-dashboard': typeof ChefDashboardRoute
   '/chef-earnings': typeof ChefEarningsRoute
+  '/chef-login': typeof ChefLoginRoute
   '/chef-orders': typeof ChefOrdersRoute
   '/chef-reviews': typeof ChefReviewsRoute
   '/chefs': typeof ChefsRoute
@@ -557,6 +565,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/chef-dashboard': typeof ChefDashboardRoute
   '/chef-earnings': typeof ChefEarningsRoute
+  '/chef-login': typeof ChefLoginRoute
   '/chef-orders': typeof ChefOrdersRoute
   '/chef-reviews': typeof ChefReviewsRoute
   '/chefs': typeof ChefsRoute
@@ -626,6 +635,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/chef-dashboard'
     | '/chef-earnings'
+    | '/chef-login'
     | '/chef-orders'
     | '/chef-reviews'
     | '/chefs'
@@ -693,6 +703,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/chef-dashboard'
     | '/chef-earnings'
+    | '/chef-login'
     | '/chef-orders'
     | '/chef-reviews'
     | '/chefs'
@@ -760,6 +771,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/chef-dashboard'
     | '/chef-earnings'
+    | '/chef-login'
     | '/chef-orders'
     | '/chef-reviews'
     | '/chefs'
@@ -828,6 +840,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ChefDashboardRoute: typeof ChefDashboardRoute
   ChefEarningsRoute: typeof ChefEarningsRoute
+  ChefLoginRoute: typeof ChefLoginRoute
   ChefOrdersRoute: typeof ChefOrdersRoute
   ChefReviewsRoute: typeof ChefReviewsRoute
   ChefsRoute: typeof ChefsRoute
@@ -1157,6 +1170,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChefOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chef-login': {
+      id: '/chef-login'
+      path: '/chef-login'
+      fullPath: '/chef-login'
+      preLoaderRoute: typeof ChefLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chef-earnings': {
       id: '/chef-earnings'
       path: '/chef-earnings'
@@ -1356,6 +1376,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ChefDashboardRoute: ChefDashboardRoute,
   ChefEarningsRoute: ChefEarningsRoute,
+  ChefLoginRoute: ChefLoginRoute,
   ChefOrdersRoute: ChefOrdersRoute,
   ChefReviewsRoute: ChefReviewsRoute,
   ChefsRoute: ChefsRoute,
